@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% block title %}Trace — {{ product.product_code }} : {{ product.name }}{% endblock %}
+{% block content %}
+<div class="fade-in max-w-6xl mx-auto">
+  <!-- Breadcrumb -->
+  <div class="text-xs text-[#565959] mb-3">
+    <a href="/" class="link-amazon">Home</a>
+    <span class="mx-1">›</span>
+    <a href="/marketplace" class="link-amazon">Marketplace</a>
+    <span class="mx-1">›</span>
+    <a href="/product/{{ product.product_code }}" class="link-amazon">{{ product.product_code }}</a>
+    <span class="mx-1">›</span>
+    <span class="text-[#0f1111] font-medium">Trace & Provenance</span>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+    <!-- LEFT: Product Summary -->
+    <div class="lg:col-span-2 space-y-4">
+      <!-- Product Image -->
+      {% set images = product.images.all() %}
+      <div class="bg-white border border-gray-200 rounded-sm p-4">
+        {% if images %}
+        <img src="{{ images[0].url }}" alt="{{ product.name }}" class="w-full max-h-[300px] object-contain mx-auto">
+        {% endif %}
+      </div>
+
+      <!-- Quick Specs -->
+      <div class="bg-white border border-gray-200 rounded-sm p-4">
+        <h3 class="font-bold text-[#0f1111] mb-2">{{ product.name }}</h3>
+        <div class="text-sm space-y-1.5">
+          <div class="flex justify-between"><span class="text-[#565959]">Product Code</span><span class="font-mono text-xs font-medium">{{ product.product_code }}</span></div>
+          <div class="flex justify-between"><span class="text-[#565959]">Category</span><span>{{ product.category|capitalize }}</span></div>
+          <div class="flex justify-between"><span class="text-[#565959]">Artisan</span><span class="font-medium">{{ product.artisan.name }}</span></div>
+          <div class="flex justify-between"><span class="text-[#565959]">Origin</span><span>{{ product.origin }}</span></div>
+          <div class="flex justify-between"><span class="text-[#565959]">Materials</span><span>{{ product.materials }}</span></div>
+          <div class="flex justify-between"><span class="text-[#565959]">Production Date</span><span>{{ product.production_date|d }}</span></div>
+          <div class="flex justify-between"><span class="text-[#565959]">Listed</span><span>{{ product.created_at|dt }}</span></div>
+        </div>
+      </div>
+
+      <!-- Artisan Info -->
+      <div class="bg-white border border-gray-200 rounded-sm p-4">
+        <h3 class="font-bold text-[#0f1111] mb-2">Artisan</h3>
+        <p class="text-sm font-medium">{{ product.artisan.name }}</p>
+        {% if product.artisan.bio %}
+        <p class="text-xs text-[#565959] mt-1">{{ product.artisan.bio }}</p>
+        {% endif %}
+        {% if product.artisan.contact_info %}
+        <p class="text-xs text-[#565959] mt-1">{{ product.artisan.contact_info }}</p>
+        {% endif %}
+      </div>
+
+      {% if product.certifications %}
+      <div class="bg-white border border-gray-200 rounded-sm p-4">
+        <h3 class="font-bold text-[#0f1111] mb-2">Certifications</h3>
+        <p class="text-sm">{{ product.certifications }}</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- RIGHT: Trace & Provenance -->
+    <div class="lg:col-span-3 space-y-4">
+      <!-- Blockchain Status Hero -->
+      <div class="bg-white border border-gray-200 rounded-sm p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-bold text-[#0f1111]">Blockchain Provenance</h2>
+          {% if verify_status == 'match' and not tampered %}
+          <span class="flex items-center gap-1 text-sm bg-[#067d62] text-white px-3 py-1 rounded-sm">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+            Verified
+          </span>
+          {% elif tampered %}
+          <span class="flex items-center gap-1 text-sm bg-red-600 text-white px-3 py-1 rounded-sm">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+            Tampered
+          </span>
+          {% else %}
+          <span class="flex items-center gap-1 text-sm bg-gray-500 text-white px-3 py-1 rounded-sm">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Unverified
+          </span>
+          {% endif %}
+        </div>
+        <div class="bg-gray-50 rounded-sm p-3 text-xs space-y-2 font-mono">
+          <div>
+            <span class="text-[#565959]">Stored Hash</span>
+            <div class="text-[#0f1111] break-all">{{ product.blockchain_hash or 'N/A' }}</div>
+          </div>
+          <div>
+            <span class="text-[#565959]">Current Hash</span>
+            <div class="{% if tampered %}text-red-600 font-bold{% else %}text-[#0f1111]{% endif %} break-all">{{ current_hash }}</div>
+          </div>
+          <div>
+            <span class="text-[#565959]">Transaction ID</span>
+            <div class="text-[#0f1111] break-all">{{ product.blockchain_tx_id or 'Pending' }}</div>
+          </div>
+        </div>
+        {% if tampered %}
+        <div class="mt-3 bg-red-50 border border-red-200 rounded-sm p-3 text-sm text-red-700">
+          <strong>Data integrity alert:</strong> The current product data does not match the stored blockchain hash. The product may have been modified after filing.
+        </div>
+        {% elif verify_status == 'match' %}
+        <div class="mt-3 bg-green-50 border border-green-200 rounded-sm p-3 text-sm text-green-700">
+          <strong>Integrity confirmed:</strong> The product data matches the blockchain-anchored hash. No tampering detected.
+        </div>
+        {% else %}
+        <div class="mt-3 bg-yellow-50 border border-yellow-200 rounded-sm p-3 text-sm text-yellow-700">
+          <strong>Pending verification:</strong> This product has not yet been anchored to the blockchain.
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Provenance Timeline -->
+      <div class="bg-white border border-gray-200 rounded-sm p-5">
+        <h2 class="text-lg font-bold text-[#0f1111] mb-4">Provenance Timeline</h2>
+        <div class="relative">
+          <!-- Vertical line -->
+          <div class="absolute left-[15px] top-2 bottom-2 w-0.5 bg-gray-300"></div>
+
+          <div class="space-y-0">
+            <!-- Step 1: Production -->
+            <div class="relative flex gap-4 pb-6">
+              <div class="shrink-0 w-8 h-8 rounded-full bg-[#232f3e] flex items-center justify-center z-10">
+                <svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+              </div>
+              <div class="flex-1 min-w-0 pt-1">
+                <p class="text-sm font-medium text-[#0f1111]">Product Created</p>
+                <p class="text-xs text-[#565959]">{{ product.production_date|d }}</p>
+                <p class="text-xs text-[#565959] mt-0.5">Handcrafted by {{ product.artisan.name }} in {{ product.origin }}</p>
+              </div>
+            </div>
+
+            <!-- Step 2: Materials Sourcing -->
+            <div class="relative flex gap-4 pb-6">
+              <div class="shrink-0 w-8 h-8 rounded-full bg-[#f5a623] flex items-center justify-center z-10">
+                <svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
+              </div>
+              <div class="flex-1 min-w-0 pt-1">
+                <p class="text-sm font-medium text-[#0f1111]">Materials</p>
+                <p class="text-xs text-[#565959] mt-0.5">{{ product.materials }}</p>
+                {% if product.certifications %}
+                <p class="text-xs text-[#565959]">Certifications: {{ product.certifications }}</p>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Step 3: Blockchain Filing -->
+            <div class="relative flex gap-4 pb-6">
+              <div class="shrink-0 w-8 h-8 rounded-full {% if product.blockchain_hash %}bg-[#067d62]{% else %}bg-gray-400{% endif %} flex items-center justify-center z-10">
+                <svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+              </div>
+              <div class="flex-1 min-w-0 pt-1">
+                <p class="text-sm font-medium text-[#0f1111]">Filed to Blockchain</p>
+                <p class="text-xs text-[#565959]">{{ product.created_at|dt }}</p>
+                <p class="text-xs text-[#565959] mt-0.5">SHA-256 hash computed from product data and anchored</p>
+                <div class="mt-1 text-xs font-mono bg-gray-50 px-2 py-1 rounded-sm break-all text-[#565959]">
+                  Tx: {{ product.blockchain_tx_id or 'Pending' }}
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 4: Listing -->
+            <div class="relative flex gap-4 pb-6">
+              <div class="shrink-0 w-8 h-8 rounded-full {% if product.status == 'approved' %}bg-[#007185]{% else %}bg-gray-400{% endif %} flex items-center justify-center z-10">
+                <svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 003.75-.615A2.993 2.993 0 009.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 002.25 1.016c.896 0 1.7-.393 2.25-1.016a3.001 3.001 0 003.75.614f-16.5 0z"/></svg>
+              </div>
+              <div class="flex-1 min-w-0 pt-1">
+                <p class="text-sm font-medium text-[#0f1111]">Listed on Marketplace</p>
+                <p class="text-xs text-[#565959]">{{ product.created_at|dt }}</p>
+                <p class="text-xs text-[#565959] mt-0.5">Status: <span class="font-medium">{{ product.status }}</span></p>
+              </div>
+            </div>
+
+            <!-- Step 5+: Orders -->
+            {% for order in orders %}
+            <div class="relative flex gap-4 pb-6">
+              <div class="shrink-0 w-8 h-8 rounded-full bg-[#de7921] flex items-center justify-center z-10">
+                <svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
+              </div>
+              <div class="flex-1 min-w-0 pt-1">
+                <p class="text-sm font-medium text-[#0f1111]">Order #{{ order.id }}</p>
+                <p class="text-xs text-[#565959]">{{ order.created_at|dt }}</p>
+                <p class="text-xs text-[#565959] mt-0.5">Qty: {{ order.quantity }} | Total: ${{ "%.2f"|format(order.total_price) }}</p>
+                <p class="text-xs text-[#565959]">Status: <span class="font-medium">{{ order.status }}</span></p>
+                {% if order.consumer %}
+                <p class="text-xs text-[#565959]">Buyer: {{ order.consumer.name }}</p>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Audit Log -->
+      {% if logs %}
+      <div class="bg-white border border-gray-200 rounded-sm p-5">
+        <h2 class="text-lg font-bold text-[#0f1111] mb-4">Event Log</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead>
+              <tr class="text-[#565959] border-b border-gray-200">
+                <th class="text-left py-2 pr-3">Time</th>
+                <th class="text-left py-2 pr-3">Action</th>
+                <th class="text-left py-2">Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for log in logs %}
+              <tr class="border-b border-gray-100">
+                <td class="py-2 pr-3 whitespace-nowrap text-[#565959] font-mono">{{ log.created_at|dt }}</td>
+                <td class="py-2 pr-3 font-medium">{{ log.action }}</td>
+                <td class="py-2 text-[#565959]">{{ log.details }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Download / Actions -->
+      <div class="bg-white border border-gray-200 rounded-sm p-4 flex flex-wrap gap-3">
+        <a href="/product/{{ product.product_code }}/verify" class="btn-ghost-amazon text-xs border border-gray-300 rounded-sm px-4 py-2">
+          <svg class="h-4 w-4 inline mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+          Verify JSON
+        </a>
+        <a href="/product/{{ product.product_code }}" class="btn-ghost-amazon text-xs border border-gray-300 rounded-sm px-4 py-2">
+          <svg class="h-4 w-4 inline mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          View Product
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

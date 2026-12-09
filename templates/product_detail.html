@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="fade-in">
+  <!-- Breadcrumb -->
+  <div class="text-xs text-[#565959] mb-3">
+    <a href="/" class="link-amazon">Home</a>
+    <span class="mx-1">›</span>
+    <a href="/marketplace" class="link-amazon">Marketplace</a>
+    <span class="mx-1">›</span>
+    <a href="/marketplace?category={{ product.category }}" class="link-amazon">{{ product.category|capitalize }}</a>
+    <span class="mx-1">›</span>
+    <span class="text-[#0f1111] font-medium">{{ product.name }}</span>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+    <!-- Images Column -->
+    <div class="lg:col-span-3">
+      {% set images = product.images.all() %}
+      {% if images %}
+      <div class="bg-white border border-gray-200 rounded-sm p-4">
+        <div class="relative">
+          <img id="mainImage" src="{{ images[0].url }}" alt="{{ product.name }}" class="w-full max-h-[500px] object-contain mx-auto">
+        </div>
+        {% if images|length > 1 %}
+        <div class="flex gap-2 mt-3 overflow-x-auto pb-2">
+          {% for img in images %}
+          <button onclick="document.getElementById('mainImage').src='{{ img.url }}'" class="shrink-0 w-16 h-16 border-2 {% if loop.first %}border-[#007185]{% else %}border-gray-200{% endif %} rounded-sm overflow-hidden hover:border-[#007185] transition-colors">
+            <img src="{{ img.url }}" alt="" class="w-full h-full object-contain">
+          </button>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <!-- Product Details Table -->
+      <div class="mt-4 bg-white border border-gray-200 rounded-sm p-4">
+        <h3 class="text-lg font-bold text-[#0f1111] mb-3">Product Details</h3>
+        <div class="grid grid-cols-2 gap-y-2 text-sm">
+          <span class="text-[#565959]">Materials</span><span class="text-[#0f1111]">{{ product.materials }}</span>
+          <span class="text-[#565959]">Origin</span><span class="text-[#0f1111]">{{ product.origin }}</span>
+          <span class="text-[#565959]">Dimensions</span><span class="text-[#0f1111]">{{ "%.1f"|format(product.length_cm) }} × {{ "%.1f"|format(product.width_cm) }} × {{ "%.1f"|format(product.height_cm) }} cm</span>
+          <span class="text-[#565959]">Weight</span><span class="text-[#0f1111]">{{ "%.0f"|format(product.weight_g) }} g</span>
+          <span class="text-[#565959]">Production Date</span><span class="text-[#0f1111]">{{ product.production_date|d }}</span>
+          {% if product.certifications %}
+          <span class="text-[#565959]">Certifications</span><span class="text-[#0f1111]">{{ product.certifications }}</span>
+          {% endif %}
+          <span class="text-[#565959]">Artisan</span><span class="text-[#0f1111] font-medium">{{ product.artisan.name }}</span>
+          <span class="text-[#565959]">Product Code</span><span class="font-mono text-xs">{{ product.product_code }}</span>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="mt-4 bg-white border border-gray-200 rounded-sm p-4">
+        <h3 class="text-lg font-bold text-[#0f1111] mb-2">About this item</h3>
+        <p class="text-sm text-[#0f1111] leading-relaxed">{{ product.description }}</p>
+      </div>
+
+      <!-- Blockchain -->
+      <div class="mt-4 bg-white border border-gray-200 rounded-sm p-4">
+        <div class="flex items-center gap-2">
+          <svg class="h-5 w-5 text-[#007185]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+          <h3 class="font-bold text-[#0f1111]">Blockchain Verification</h3>
+          {% if verify_status == 'match' %}
+          <span class="text-xs bg-[#067d62] text-white px-2 py-0.5 rounded-sm">Verified</span>
+          {% endif %}
+        </div>
+        <p class="text-xs text-[#565959] mt-2">Tx: <span class="font-mono">{{ product.blockchain_tx_id or 'Pending' }}</span></p>
+        <p class="text-xs text-[#565959]">Hash: <span class="font-mono">{{ product.blockchain_hash[:20] or 'N/A' }}...</span></p>
+        <div class="flex gap-3 mt-1">
+          <a href="/product/{{ product.product_code }}/verify" class="link-amazon text-xs inline-block">Verify on blockchain ›</a>
+          <a href="/product/{{ product.product_code }}/trace" class="link-amazon text-xs inline-block">Full Provenance ›</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Buy Box -->
+    <div class="lg:col-span-2">
+      <div class="sticky top-20 space-y-4">
+        <!-- Title -->
+        <div>
+          <h1 class="text-lg font-medium text-[#0f1111] leading-snug">{{ product.name }}</h1>
+          <div class="flex items-center gap-2 mt-1">
+            <div class="flex items-center">
+              {% for i in range(5) %}
+              <svg class="h-4 w-4 star" fill="{% if i < product.rating|int %}#de7921{% else %}#d5d5d5{% endif %}" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              {% endfor %}
+            </div>
+            <span class="link-amazon text-sm">{{ product.review_count }} ratings</span>
+          </div>
+          <div class="flex items-center gap-2 mt-1 text-sm text-[#007185]">
+            <span>{{ product.artisan.name }}</span>
+            {% if session.get('role') == 'artisan' and session.get('user_id') == product.artisan_id %}
+            <span class="text-gray-300 mx-1">|</span>
+            <a href="/product/{{ product.product_code }}/images" class="link-amazon text-xs">Manage Images</a>
+            {% endif %}
+          </div>
+          <div class="flex items-center gap-3 mt-1">
+            <p class="text-xs text-[#565959]">Product Code: <span class="font-mono font-medium text-[#0f1111]">{{ product.product_code }}</span></p>
+            <a href="/product/{{ product.product_code }}/qr" target="_blank" title="Scan to verify">
+              <img src="/product/{{ product.product_code }}/qr" alt="QR Code" class="w-10 h-10 border border-gray-200 rounded-sm">
+            </a>
+          </div>
+        </div>
+
+        <hr class="border-gray-300">
+
+        <!-- Price Box -->
+        <div class="bg-white border border-gray-200 rounded-sm p-4">
+          <div class="flex items-baseline gap-2">
+            <span class="text-xs text-[#565959]">-{{ product|discount_percent }}%</span>
+            <span class="text-2xl font-medium text-[#0f1111]">${{ "%.2f"|format(product.price) }}</span>
+            {% if product|discount_percent > 0 %}
+            <span class="text-sm text-[#565959] line-through">${{ "%.2f"|format(product.compare_at_price) }}</span>
+            {% endif %}
+          </div>
+          {% if product|discount_percent > 0 %}
+          <p class="text-xs text-[#565959] mt-1">You save <span class="text-[#b12704] font-medium">${{ "%.2f"|format(product.compare_at_price - product.price) }}</span></p>
+          {% endif %}
+          <p class="text-xs text-[#565959] mt-1">No Import Fees & FREE Shipping</p>
+
+          <div class="mt-3 space-y-1 text-sm">
+            {% if product.quantity > 0 %}
+            <p class="text-[#067d62] font-medium">In Stock</p>
+            {% if product.quantity <= 3 %}
+            <p class="text-red-600 text-xs font-medium">Only {{ product.quantity }} left in stock — order soon.</p>
+            {% endif %}
+            {% else %}
+            <p class="text-red-600 font-medium">Currently unavailable</p>
+            {% endif %}
+            <p class="text-[#565959]">Ships from: <span class="text-[#0f1111]">ArtisanTrace</span></p>
+            <p class="text-[#565959]">Sold by: <span class="text-[#007185] link-amazon">{{ product.artisan.name }}</span></p>
+          </div>
+
+          {% if product.quantity > 0 %}
+          <form action="/cart/add/{{ product.id }}" method="post" class="mt-4 space-y-3">
+            <label class="text-xs text-[#0f1111] font-medium">Quantity:</label>
+            <select name="quantity" class="w-16 rounded-md border border-gray-300 bg-white px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300">
+              {% for i in range(1, 11) %}
+              {% if i <= product.quantity %}
+              <option value="{{ i }}">{{ i }}</option>
+              {% endif %}
+              {% endfor %}
+            </select>
+            <button type="submit" class="w-full btn-amazon text-sm">Add to Cart</button>
+            <button type="submit" formaction="/cart/buy/{{ product.id }}" class="w-full btn-buy text-sm">Buy Now</button>
+          </form>
+          {% endif %}
+
+          <div class="mt-3 border-t border-gray-200 pt-3">
+            <div class="flex items-center gap-2 text-sm text-[#565959]">
+              <svg class="h-5 w-5 text-[#007185]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+              <span>Secure transaction with blockchain verification</span>
+            </div>
+            <div class="flex items-center gap-2 mt-2 text-sm text-[#565959]">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              <span>Authenticity guaranteed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customers who viewed similar items -->
+  {% if related %}
+  <div class="mt-10">
+    <h2 class="text-xl font-bold text-[#0f1111] mb-4">Customers who viewed this also viewed</h2>
+    <div class="relative overflow-hidden">
+      <div class="flex gap-4 overflow-x-auto pb-4 scrollbar-thin" style="scroll-behavior: smooth;">
+        {% for rel in related %}
+        <a href="/product/{{ rel.product_code }}" class="shrink-0 w-44 bg-white border border-gray-200 rounded-sm p-3 hover:shadow-md transition-shadow">
+          <div class="aspect-square bg-white overflow-hidden">
+            {% set rimg = rel.images.first() %}
+            {% if rimg %}
+            <img src="{{ rimg.url }}" alt="{{ rel.name }}" class="w-full h-full object-contain" loading="lazy">
+            {% endif %}
+          </div>
+          <p class="text-sm text-[#0f1111] mt-2 leading-tight line-clamp-2">{{ rel.name }}</p>
+          <div class="flex items-center gap-1 mt-1">
+            {% for i in range(5) %}
+            <svg class="h-3 w-3 star" fill="{% if i < rel.rating|int %}#de7921{% else %}#d5d5d5{% endif %}" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            {% endfor %}
+          </div>
+          <span class="text-base font-medium text-[#0f1111]">${{ "%.2f"|format(rel.price) }}</span>
+          {% if rel|discount_percent > 0 %}
+          <span class="text-xs text-[#565959] line-through ml-1">${{ "%.2f"|format(rel.compare_at_price) }}</span>
+          {% endif %}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ArtisanTrace — {% block title %}Handmade Marketplace{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ff9900'/%3E%3Cpath d='M16 5 L24 10 L24 18 C24 23 20 27 16 28 C12 27 8 23 8 18 L8 10 L16 5Z' fill='%23131921'/%3E%3Cpath d='M16 8 L21 11.5 L21 17.5 C21 21 18.5 24 16 25 C13.5 24 11 21 11 17.5 L11 11.5 L16 8Z' fill='%23ff9900'/%3E%3Ccircle cx='16' cy='16.5' r='3' fill='%23131921'/%3E%3Cpath d='M14.5 16.5L15.5 17.5L17.5 15' stroke='%23ff9900' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            amazon: { 50: '#f2f2f2', 100: '#e6e6e6', 200: '#cccccc', 300: '#b3b3b3', 400: '#999999', 500: '#0f1111', 600: '#232f3e', 700: '#1a1a1b', 800: '#131921', 900: '#0b0d0e' },
+            orange: { 50: '#fef3e2', 100: '#fddba4', 200: '#fbc86e', 300: '#f5a623', 400: '#e8941e', 500: '#d2811a', 600: '#b06b15', 700: '#8e5510', 800: '#6c400c', 900: '#4a2b08' },
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', Arial, sans-serif; }
+    .fade-in { animation: fadeIn 0.3s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .btn-amazon { @apply inline-flex items-center justify-center rounded-full bg-[#ffd814] px-6 py-2 text-sm font-medium text-[#0f1111] shadow-sm transition-all hover:bg-[#f7ca00] border border-[#fcd200]; }
+    .btn-buy { @apply inline-flex items-center justify-center rounded-full bg-[#ffa41c] px-6 py-2 text-sm font-medium text-[#0f1111] shadow-sm transition-all hover:bg-[#fb9a16] border border-[#ff8f00]; }
+    .btn-ghost-amazon { @apply inline-flex items-center justify-center px-3 py-1.5 text-sm text-[#0f1111] hover:text-orange-500 hover:bg-white/10 rounded-sm transition-colors; }
+    .link-amazon { @apply text-[#007185] hover:text-orange-600 hover:underline cursor-pointer; }
+    .star { color: #de7921; }
+    .product-card { @apply bg-white border border-gray-200 rounded-sm transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5; }
+    .price-now { @apply text-xl font-medium text-[#0f1111]; }
+    .price-was { @apply text-sm text-[#565959] ml-1; text-decoration: line-through; }
+    .discount-badge { @apply inline-flex items-center rounded-sm bg-[#b12704] text-white text-xs font-bold px-1.5 py-0.5; }
+    .prime-badge { @apply text-xs text-[#007185] font-medium; }
+    .deal-badge { @apply inline-flex items-center gap-1 rounded bg-red-600 text-white text-xs font-bold px-2 py-0.5; }
+    .search-input { @apply w-full rounded-l-md border border-gray-300 bg-white px-4 py-2 text-sm text-[#0f1111] focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400; }
+    .flash-msg { @apply rounded-md border px-4 py-3 text-sm font-medium; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#eaeded] text-[#0f1111] antialiased">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-50 bg-[#131921] text-white">
+    <div class="mx-auto flex h-14 max-w-[1500px] items-center gap-3 px-3 sm:px-5">
+      <a href="/" class="flex items-center gap-2 mr-2 shrink-0 group">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="32" height="32" rx="6" fill="#ff9900"/>
+          <path d="M16 5 L24 10 L24 18 C24 23 20 27 16 28 C12 27 8 23 8 18 L8 10 L16 5Z" fill="#131921"/>
+          <path d="M16 8 L21 11.5 L21 17.5 C21 21 18.5 24 16 25 C13.5 24 11 21 11 17.5 L11 11.5 L16 8Z" fill="#ff9900"/>
+          <circle cx="16" cy="16.5" r="3" fill="#131921"/>
+          <path d="M14.5 16.5L15.5 17.5L17.5 15" stroke="#ff9900" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="text-xl font-bold tracking-tight group-hover:text-[#ff9900] transition-colors">Artisan<span class="text-[#ff9900]">Trace</span></span>
+      </a>
+      <div class="hidden lg:flex items-center text-xs text-gray-300 mr-2">
+        <span class="block leading-tight">Deliver to</span>
+        <span class="font-bold text-white leading-tight">Worldwide</span>
+      </div>
+      <form action="/marketplace" method="get" class="flex flex-1 max-w-[650px]">
+        <input type="text" name="q" placeholder="Search ArtisanTrace" class="search-input rounded-none rounded-l-md text-gray-900" value="{{ search_query or '' }}">
+        <button type="submit" class="flex items-center justify-center bg-[#febd69] hover:bg-[#f3a847] px-4 rounded-none rounded-r-md transition-colors">
+          <svg class="h-5 w-5 text-[#0f1111]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+        </button>
+      </form>
+      <div class="hidden md:flex items-center gap-4 text-xs ml-4">
+        {% if current_user %}
+        <div class="group relative">
+          <div class="cursor-pointer leading-tight">
+            <span class="text-gray-300">Hello, {{ current_user.name.split()[0] }}</span>
+            <div class="font-bold text-sm">Account</div>
+          </div>
+          <div class="absolute right-0 top-full mt-1 w-56 bg-white text-[#0f1111] rounded-sm shadow-lg border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+            <div class="p-3 border-b border-gray-200">
+              <p class="font-bold text-sm">{{ current_user.name }}</p>
+              <p class="text-xs text-gray-500">{{ current_user.email }}</p>
+            </div>
+            <div class="py-1">
+              {% if current_user.role == 'artisan' %}
+              <a href="/dashboard/artisan" class="block px-4 py-2 text-sm hover:bg-gray-100">Dashboard</a>
+              <a href="/products/file" class="block px-4 py-2 text-sm hover:bg-gray-100">File Product</a>
+              {% elif current_user.role == 'consumer' %}
+              <a href="/dashboard/consumer" class="block px-4 py-2 text-sm hover:bg-gray-100">My Orders</a>
+              {% elif current_user.role == 'admin' %}
+              <a href="/dashboard/admin" class="block px-4 py-2 text-sm hover:bg-gray-100">Admin Panel</a>
+              {% endif %}
+              <a href="/logout" class="block px-4 py-2 text-sm hover:bg-gray-100 text-red-600">Sign Out</a>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <a href="/login" class="leading-tight">
+          <span class="text-gray-300">Hello, Sign in</span>
+          <div class="font-bold text-sm">Account</div>
+        </a>
+        {% endif %}
+        <a href="/orders" class="leading-tight">
+          <span class="text-gray-300">Returns</span>
+          <div class="font-bold text-sm">& Orders</div>
+        </a>
+        <a href="/cart" class="relative flex items-center gap-1">
+          <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"/></svg>
+          {% set cart_count = session.get('cart', {})|length %}
+          {% if cart_count > 0 %}
+          <span class="absolute -top-1 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#f08804] text-xs font-bold text-white">{{ cart_count }}</span>
+          {% endif %}
+          <span class="font-bold text-sm hidden sm:inline">Cart</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile category strip -->
+  <div class="lg:hidden bg-[#232f3e] text-white text-sm flex items-center overflow-x-auto gap-1 px-2 py-1.5">
+    <a href="/marketplace" class="shrink-0 px-3 py-1.5 hover:bg-[#3a4b5e] rounded-sm font-semibold">All</a>
+    <a href="/marketplace?category=textiles" class="shrink-0 px-3 py-1.5 hover:bg-[#3a4b5e] rounded-sm">Textiles</a>
+    <a href="/marketplace?category=ceramics" class="shrink-0 px-3 py-1.5 hover:bg-[#3a4b5e] rounded-sm">Ceramics</a>
+    <a href="/marketplace?category=jewelry" class="shrink-0 px-3 py-1.5 hover:bg-[#3a4b5e] rounded-sm">Jewelry</a>
+    <a href="/marketplace?category=leather" class="shrink-0 px-3 py-1.5 hover:bg-[#3a4b5e] rounded-sm">Leather</a>
+    <a href="/marketplace?category=home+decor" class="shrink-0 px-3 py-1.5 hover:bg-[#3a4b5e] rounded-sm">Home Decor</a>
+    <a href="/query" class="shrink-0 px-3 py-1.5 hover:bg-[#3a4b5e] rounded-sm text-[#febd69] font-medium ml-auto">Track</a>
+  </div>
+
+  <div class="mx-auto max-w-[1500px] flex">
+    <!-- Sidebar -->
+    <div class="hidden lg:block shrink-0 w-52 bg-[#232f3e] text-white text-sm min-h-[calc(100vh-3.5rem)] sticky top-14">
+      <a href="/marketplace" class="block px-5 py-3 hover:bg-[#3a4b5e] font-semibold border-b border-[#4a5b6e] transition-colors">All</a>
+      <a href="/marketplace?category=textiles" class="block px-5 py-3 hover:bg-[#3a4b5e] border-b border-[#4a5b6e] transition-colors">Textiles</a>
+      <a href="/marketplace?category=ceramics" class="block px-5 py-3 hover:bg-[#3a4b5e] border-b border-[#4a5b6e] transition-colors">Ceramics</a>
+      <a href="/marketplace?category=jewelry" class="block px-5 py-3 hover:bg-[#3a4b5e] border-b border-[#4a5b6e] transition-colors">Jewelry</a>
+      <a href="/marketplace?category=leather" class="block px-5 py-3 hover:bg-[#3a4b5e] border-b border-[#4a5b6e] transition-colors">Leather</a>
+      <a href="/marketplace?category=home+decor" class="block px-5 py-3 hover:bg-[#3a4b5e] border-b border-[#4a5b6e] transition-colors">Home Decor</a>
+      <a href="/marketplace?category=furniture" class="block px-5 py-3 hover:bg-[#3a4b5e] border-b border-[#4a5b6e] transition-colors">Furniture</a>
+      <a href="/marketplace?category=kitchen" class="block px-5 py-3 hover:bg-[#3a4b5e] border-b border-[#4a5b6e] transition-colors">Kitchen</a>
+      <a href="/marketplace?category=painting" class="block px-5 py-3 hover:bg-[#3a4b5e] border-b border-[#4a5b6e] transition-colors">Art & Prints</a>
+      <a href="/marketplace?category=toys" class="block px-5 py-3 hover:bg-[#3a4b5e] border-b border-[#4a5b6e] transition-colors">Toys</a>
+      <a href="/marketplace?category=clothing" class="block px-5 py-3 hover:bg-[#3a4b5e] border-b border-[#4a5b6e] transition-colors">Clothing</a>
+      <a href="/query" class="block px-5 py-3 hover:bg-[#3a4b5e] text-[#febd69] hover:text-white font-medium transition-colors">Track Product</a>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 min-w-0">
+      <!-- Flash Messages -->
+      <div class="px-3 sm:px-5 pt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="mb-3 space-y-2">
+              {% for category, message in messages %}
+                <div class="flash-msg fade-in
+                  {% if category == 'error' %}border-red-300 bg-red-50 text-red-700
+                  {% elif category == 'success' %}border-emerald-300 bg-emerald-50 text-emerald-700
+                  {% else %}border-blue-300 bg-blue-50 text-blue-700{% endif %}">
+                  {{ message }}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+      </div>
+      <div class="px-3 sm:px-5 py-4">
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-8 bg-white border-t border-gray-300">
+    <div class="bg-[#232f3e] text-center py-4">
+      <a href="#" class="text-white text-sm hover:text-gray-300">Back to top</a>
+    </div>
+    <div class="mx-auto max-w-[1500px] px-5 py-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm text-[#565959]">
+      <div>
+        <h4 class="font-bold text-[#0f1111] mb-3">Get to Know Us</h4>
+        <ul class="space-y-1.5"><li><a href="#" class="hover:underline">About ArtisanTrace</a></li><li><a href="#" class="hover:underline">Blockchain Technology</a></li><li><a href="#" class="hover:underline">Careers</a></li></ul>
+      </div>
+      <div>
+        <h4 class="font-bold text-[#0f1111] mb-3">For Artisans</h4>
+        <ul class="space-y-1.5"><li><a href="/register" class="hover:underline">Sell Your Products</a></li><li><a href="#" class="hover:underline">Artisan Guide</a></li><li><a href="#" class="hover:underline">Pricing</a></li></ul>
+      </div>
+      <div>
+        <h4 class="font-bold text-[#0f1111] mb-3">For Buyers</h4>
+        <ul class="space-y-1.5"><li><a href="/marketplace" class="hover:underline">Marketplace</a></li><li><a href="/cart" class="hover:underline">Your Cart</a></li><li><a href="/orders" class="hover:underline">Your Orders</a></li></ul>
+      </div>
+      <div>
+        <h4 class="font-bold text-[#0f1111] mb-3">Let Us Help You</h4>
+        <ul class="space-y-1.5"><li><a href="#" class="hover:underline">Help Center</a></li><li><a href="#" class="hover:underline">Privacy Policy</a></li><li><a href="#" class="hover:underline">Terms of Service</a></li></ul>
+      </div>
+    </div>
+    <div class="border-t border-gray-200 py-4 text-center text-xs text-[#565959]">
+      &copy; 2026 ArtisanTrace. All rights reserved. Blockchain-Verified Handmade Marketplace.
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<div class="fade-in max-w-4xl mx-auto">
+  <div class="text-xs text-[#565959] mb-3">
+    <a href="/" class="link-amazon">Home</a>
+    <span class="mx-1">›</span>
+    <a href="/cart" class="link-amazon">Cart</a>
+    <span class="mx-1">›</span>
+    <span class="text-[#0f1111] font-medium">Checkout</span>
+  </div>
+
+  {% if not items %}
+  <div class="bg-white border border-gray-200 rounded-sm p-6 text-center">
+    <p class="text-sm text-[#565959]">Your cart is empty. <a href="/marketplace" class="link-amazon">Continue shopping</a></p>
+  </div>
+  {% else %}
+  <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+    <!-- Items summary -->
+    <div class="lg:col-span-3">
+      <div class="bg-white border border-gray-200 rounded-sm p-6">
+        <h1 class="text-xl font-medium text-[#0f1111] mb-4">Review your order</h1>
+
+        {% for item in items %}
+        <div class="flex items-center gap-3 py-3 {% if not loop.first %}border-t border-gray-200{% endif %}">
+          {% set img = item.product.images.first() %}
+          {% if img %}
+          <img src="{{ img.url }}" alt="" class="w-16 h-16 object-contain border border-gray-200 rounded-sm shrink-0">
+          {% endif %}
+          <div class="flex-1 min-w-0">
+            <p class="text-sm text-[#0f1111] font-medium truncate">{{ item.product.name }}</p>
+            <p class="text-xs text-[#565959]">Sold by: {{ item.product.artisan.name }}</p>
+            <p class="text-xs text-[#565959]">Qty: {{ item.quantity }}</p>
+          </div>
+          <p class="text-sm font-medium text-[#0f1111]">${{ "%.2f"|format(item.subtotal) }}</p>
+        </div>
+        {% endfor %}
+
+        <div class="border-t border-gray-200 pt-3 mt-3 text-right">
+          <p class="text-sm text-[#565959]">Subtotal: <span class="text-[#0f1111] font-medium">${{ "%.2f"|format(total) }}</span></p>
+          <p class="text-sm text-[#565959]">Delivery: <span class="text-[#067d62] font-medium">FREE</span></p>
+          <p class="text-base font-bold text-[#0f1111] mt-1">Total: ${{ "%.2f"|format(total) }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment form -->
+    <div class="lg:col-span-2 space-y-4">
+      <form method="post">
+        <!-- Shipping -->
+        <div class="bg-white border border-gray-200 rounded-sm p-5">
+          <h3 class="text-base font-medium text-[#0f1111] mb-3">Shipping Address</h3>
+          <textarea name="shipping_address" rows="3" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-[#0f1111] focus:outline-none focus:ring-2 focus:ring-orange-300" placeholder="Street address, city, state, ZIP" required>{{ request.form.get('shipping_address', '') }}</textarea>
+        </div>
+
+        <!-- Payment -->
+        <div class="bg-white border border-gray-200 rounded-sm p-5">
+          <h3 class="text-base font-medium text-[#0f1111] mb-3">Payment Details</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs text-[#565959] font-medium">Cardholder Name</label>
+              <input type="text" name="card_name" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-[#0f1111] focus:outline-none focus:ring-2 focus:ring-orange-300" placeholder="John Doe" required>
+            </div>
+            <div>
+              <label class="text-xs text-[#565959] font-medium">Card Number</label>
+              <input type="text" name="card_number" inputmode="numeric" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-[#0f1111] focus:outline-none focus:ring-2 focus:ring-orange-300" placeholder="4242 4242 4242 4242" required>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs text-[#565959] font-medium">Expiry</label>
+                <input type="text" name="card_expiry" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-[#0f1111] focus:outline-none focus:ring-2 focus:ring-orange-300" placeholder="MM/YY" required>
+              </div>
+              <div>
+                <label class="text-xs text-[#565959] font-medium">CVC</label>
+                <input type="text" name="card_cvc" inputmode="numeric" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-[#0f1111] focus:outline-none focus:ring-2 focus:ring-orange-300" placeholder="123" required>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 mt-3 text-xs text-[#565959]">
+            <svg class="h-4 w-4 text-[#067d62]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+            <span>SSL encrypted — your info is secure</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-buy w-full justify-center text-sm py-3">
+          Pay ${{ "%.2f"|format(total) }}
+        </button>
+        <p class="text-xs text-[#565959] text-center mt-2">By placing your order, you agree to our Conditions of Use.</p>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

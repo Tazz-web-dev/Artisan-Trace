@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Artisan Dashboard{% endblock %}
+{% block content %}
+<div class="fade-in">
+  <div class="flex items-center justify-between mb-4">
+    <div>
+      <h1 class="text-xl font-bold text-[#0f1111]">Artisan Dashboard</h1>
+      <p class="text-sm text-[#565959]">Welcome, {{ session.get('user_name') }}</p>
+    </div>
+    <a href="/products/file" class="btn-amazon text-sm">+ File New Product</a>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- My Products -->
+    <div class="bg-white border border-gray-200 rounded-sm">
+      <div class="px-4 py-3 border-b border-gray-200 bg-[#f0f2f2]">
+        <h2 class="font-medium text-[#0f1111]">My Products</h2>
+      </div>
+      {% if products %}
+      <div class="divide-y divide-gray-200">
+        {% for p in products %}
+        <div class="px-4 py-3 flex items-center gap-3">
+          {% set pimg = p.images.first() %}
+          {% if pimg %}
+          <img src="{{ pimg.url }}" alt="" class="w-12 h-12 object-contain border border-gray-200 rounded-sm">
+          {% endif %}
+          <div class="flex-1 min-w-0">
+            <p class="text-sm text-[#0f1111] truncate"><a href="/product/{{ p.product_code }}" class="hover:text-orange-600">{{ p.name }}</a></p>
+            <p class="text-xs text-[#565959]">Code: {{ p.product_code }} · ${{ "%.2f"|format(p.price) }}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="/product/{{ p.product_code }}/images" class="text-xs text-[#007185] hover:text-orange-600 underline">Images</a>
+            <span class="text-xs px-2 py-0.5 rounded-sm font-medium {{ p.status|status_color }}">{{ p.status }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="p-4 text-sm text-[#565959]">No products filed yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Orders for my products -->
+    <div class="bg-white border border-gray-200 rounded-sm">
+      <div class="px-4 py-3 border-b border-gray-200 bg-[#f0f2f2]">
+        <h2 class="font-medium text-[#0f1111]">Orders</h2>
+      </div>
+      {% if artisan_orders %}
+      <div class="divide-y divide-gray-200">
+        {% for order in artisan_orders %}
+        <div class="px-4 py-3">
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-[#565959]">Order #{{ order.id }}</span>
+            <span class="text-xs {{ order.status|status_color }}">{{ order.status }}</span>
+          </div>
+          <p class="text-xs text-[#565959] mt-1">{{ order.created_at|dt }} · ${{ "%.2f"|format(order.total_price) }}</p>
+          <div class="text-xs text-[#565959] mt-1">
+            {{ order.product.name }} (x{{ order.quantity }})
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="p-4 text-sm text-[#565959]">No orders yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

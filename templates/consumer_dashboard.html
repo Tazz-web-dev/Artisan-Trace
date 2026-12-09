@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}My Orders{% endblock %}
+{% block content %}
+<div class="fade-in">
+  <h1 class="text-xl font-bold text-[#0f1111] mb-4">My Orders</h1>
+
+  {% if not orders %}
+  <div class="bg-white border border-gray-200 rounded-sm p-8 text-center">
+    <p class="text-sm text-[#565959]">You haven't placed any orders yet.</p>
+    <a href="/marketplace" class="btn-amazon mt-4 inline-flex">Start Shopping</a>
+  </div>
+  {% else %}
+  <div class="space-y-3">
+    {% for order in orders %}
+    <div class="bg-white border border-gray-200 rounded-sm">
+      <div class="bg-[#f0f2f2] px-4 py-2 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2 text-sm">
+        <span class="text-[#565959]">Order #{{ order.id }}</span>
+        <span class="text-[#565959]">Placed: {{ order.created_at|dt }}</span>
+        <span class="text-[#565959]">Total: ${{ "%.2f"|format(order.total) }}</span>
+        <span class="px-2 py-0.5 rounded-sm text-xs font-medium {{ order.status|status_color }}">{{ order.status|capitalize }}</span>
+      </div>
+      <div class="p-4 space-y-3">
+        {% for item in order.items %}
+        <div class="flex items-center gap-3">
+          {% set oimg = item.product.images.first() %}
+          {% if oimg %}
+          <img src="{{ oimg.url }}" alt="" class="w-16 h-16 object-contain border border-gray-200 rounded-sm">
+          {% endif %}
+          <div class="flex-1">
+            <p class="text-sm text-[#0f1111]">{{ item.product.name }}</p>
+            <p class="text-xs text-[#565959]">Qty: {{ item.quantity }} · ${{ "%.2f"|format(item.price) }} each</p>
+          </div>
+          <p class="text-sm font-medium text-[#0f1111]">${{ "%.2f"|format(item.price * item.quantity) }}</p>
+        </div>
+        {% endfor %}
+        {% if order.tx_id %}
+        <div class="border-t border-gray-200 pt-2 text-xs text-[#565959]">
+          Blockchain Tx: <span class="font-mono">{{ order.tx_id[:20] }}...</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

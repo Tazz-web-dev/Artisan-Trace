@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}File a Product{% endblock %}
+{% block content %}
+<div class="fade-in max-w-2xl mx-auto">
+  <div class="bg-white border border-gray-200 rounded-sm p-6">
+    <h1 class="text-xl font-bold text-[#0f1111] mb-6">File a New Product</h1>
+
+    {% if error %}
+    <div class="bg-red-50 border border-red-200 text-red-700 text-sm p-3 rounded-sm mb-4">{{ error }}</div>
+    {% endif %}
+    {% if success %}
+    <div class="bg-green-50 border border-green-200 text-green-700 text-sm p-3 rounded-sm mb-4">{{ success }}</div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="space-y-4">
+      <div>
+        <label class="text-sm font-medium text-[#0f1111]">Product Name</label>
+        <input type="text" name="name" required class="w-full rounded-sm border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400">
+      </div>
+      <div>
+        <label class="text-sm font-medium text-[#0f1111]">Description</label>
+        <textarea name="description" rows="4" required class="w-full rounded-sm border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400"></textarea>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="text-sm font-medium text-[#0f1111]">Price ($)</label>
+          <input type="number" step="0.01" min="0" name="price" required class="w-full rounded-sm border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400">
+        </div>
+        <div>
+          <label class="text-sm font-medium text-[#0f1111]">Compare-at Price ($)</label>
+          <input type="number" step="0.01" min="0" name="compare_at_price" class="w-full rounded-sm border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400">
+          <p class="text-xs text-[#565959] mt-0.5">Original price for discount display (optional)</p>
+        </div>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-[#0f1111]">Category</label>
+        <select name="category" required class="w-full rounded-sm border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400">
+          <option value="">Select category...</option>
+          <option value="textiles">Textiles</option>
+          <option value="ceramics">Ceramics</option>
+          <option value="woodwork">Woodwork</option>
+          <option value="jewelry">Jewelry</option>
+          <option value="leather">Leather</option>
+          <option value="painting">Art & Prints</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-[#0f1111]">Materials</label>
+        <input type="text" name="materials" required placeholder="e.g. Cotton, Silk, Wood" class="w-full rounded-sm border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400">
+      </div>
+      <div>
+        <label class="text-sm font-medium text-[#0f1111]">Origin (Country/Region)</label>
+        <input type="text" name="origin" required class="w-full rounded-sm border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400">
+      </div>
+      <div class="grid grid-cols-3 gap-4">
+        <div>
+          <label class="text-sm font-medium text-[#0f1111]">Length (cm)</label>
+          <input type="number" step="0.1" min="0" name="length_cm" class="w-full rounded-sm border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400">
+        </div>
+        <div>
+          <label class="text-sm font-medium text-[#0f1111]">Width (cm)</label>
+          <input type="number" step="0.1" min="0" name="width_cm" class="w-full rounded-sm border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400">
+        </div>
+        <div>
+          <label class="text-sm font-medium text-[#0f1111]">Height (cm)</label>
+          <input type="number" step="0.1" min="0" name="height_cm" class="w-full rounded-sm border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400">
+        </div>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-[#0f1111]">Weight (g)</label>
+        <input type="number" step="0.1" min="0" name="weight_g" required class="w-full rounded-sm border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400">
+      </div>
+      <div>
+        <label class="text-sm font-medium text-[#0f1111]">Production Date</label>
+        <input type="date" name="production_date" class="w-full rounded-sm border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400">
+      </div>
+      <div>
+        <label class="text-sm font-medium text-[#0f1111]">Certifications</label>
+        <input type="text" name="certifications" placeholder="e.g. Fair Trade, Organic" class="w-full rounded-sm border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400">
+      </div>
+      <div>
+        <label class="text-sm font-medium text-[#0f1111]">Quantity</label>
+        <input type="number" min="0" name="quantity" value="1" class="w-full rounded-sm border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400">
+      </div>
+      <div>
+        <label class="text-sm font-medium text-[#0f1111]">Images (up to 5)</label>
+        <input type="file" name="images" multiple accept="image/*" class="w-full text-sm text-[#565959] file:mr-3 file:py-1.5 file:px-3 file:rounded-sm file:border-0 file:text-xs file:bg-[#f0f2f2] file:text-[#0f1111] hover:file:bg-gray-300">
+      </div>
+      <button type="submit" class="btn-amazon w-full justify-center text-sm">File Product on Blockchain</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

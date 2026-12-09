@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Create Account{% endblock %}
+{% block content %}
+<div class="min-h-[60vh] flex items-center justify-center py-8">
+  <div class="w-full max-w-sm bg-white border border-gray-200 rounded-sm p-6">
+    <h1 class="text-2xl font-medium text-[#0f1111] mb-4">Create Account</h1>
+    {% if error %}
+    <div class="bg-red-50 border border-red-200 text-red-700 text-sm p-3 rounded-sm mb-3">{{ error }}</div>
+    {% endif %}
+    <form method="post" class="space-y-3">
+      <div>
+        <label class="text-sm font-medium text-[#0f1111]">Full Name</label>
+        <input type="text" name="name" required class="w-full rounded-sm border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400">
+      </div>
+      <div>
+        <label class="text-sm font-medium text-[#0f1111]">Email</label>
+        <input type="email" name="email" required class="w-full rounded-sm border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400">
+      </div>
+      <div>
+        <label class="text-sm font-medium text-[#0f1111]">Password</label>
+        <input type="password" name="password" required minlength="6" class="w-full rounded-sm border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400">
+        <p class="text-xs text-[#565959] mt-1">Passwords must be at least 6 characters.</p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-[#0f1111]">I am a</label>
+        <select name="role" class="w-full rounded-sm border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 focus:border-orange-400">
+          <option value="consumer">Consumer — I want to buy products</option>
+          <option value="artisan">Artisan — I want to sell products</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-amazon w-full justify-center text-sm">Create Account</button>
+    </form>
+    <p class="text-xs text-[#565959] mt-4">Already have an account? <a href="/login" class="link-amazon">Sign In</a></p>
+  </div>
+</div>
+{% endblock %}
